@@ -1,0 +1,8 @@
+{
+  "evaluator": "evalplus==0.3.1",
+  "datasets": [
+    {"id": "humaneval", "release": "v0.1.10", "count": 164},
+    {"id": "mbpp", "release": "v0.2.0", "count": 378}
+  ],
+  "smoke_count_per_dataset": 16
+}

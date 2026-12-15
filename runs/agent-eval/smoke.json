@@ -1,0 +1,15 @@
+{
+  "datasets": [
+    {
+      "name": "swe-bench/swe-bench-verified",
+      "ref": "2",
+      "task_names": ["swe-bench/pytest-dev__pytest-7236", "swe-bench/sympy__sympy-16886"]
+    },
+    {
+      "name": "terminal-bench/terminal-bench",
+      "ref": "5",
+      "task_names": ["terminal-bench/nextjs-performance", "terminal-bench/react-lead-form"]
+    }
+  ],
+  "n_samples": 1
+}

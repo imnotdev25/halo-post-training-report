@@ -1,0 +1,46 @@
+{
+  "datasets": [
+    {
+      "name": "swe-bench/swe-bench-verified",
+      "ref": "2"
+    },
+    {
+      "name": "terminal-bench/terminal-bench",
+      "ref": "5",
+      "task_names": [
+        "terminal-bench/batched-eval-parity",
+        "terminal-bench/bun-sourcemap-leak",
+        "terminal-bench/cargo-flight-dispatch",
+        "terminal-bench/coq-block-bound",
+        "terminal-bench/cumulative-layout-shift",
+        "terminal-bench/data-anonymization",
+        "terminal-bench/distributed-dedup",
+        "terminal-bench/embedding-drift-monitor",
+        "terminal-bench/freight-dispatch-shift",
+        "terminal-bench/html-js-filter",
+        "terminal-bench/ks-solver-cpp",
+        "terminal-bench/kv-live-surgery",
+        "terminal-bench/live-database-cutover",
+        "terminal-bench/mp-checkpoint-consolidation",
+        "terminal-bench/mvcc-lsm-compaction",
+        "terminal-bench/nextjs-performance",
+        "terminal-bench/ontology-kg-querying",
+        "terminal-bench/payments-pipeline-fix",
+        "terminal-bench/pretrain-shard-corruption",
+        "terminal-bench/production-planning",
+        "terminal-bench/react-lead-form",
+        "terminal-bench/risk-scorer-replay",
+        "terminal-bench/rs-archive-clone",
+        "terminal-bench/session-window-debug",
+        "terminal-bench/sglang-qwen-burst",
+        "terminal-bench/takens-embedding-lean",
+        "terminal-bench/vba-userform-port",
+        "terminal-bench/vf2-speedup-networkx",
+        "terminal-bench/vllm-deepseek-streaming",
+        "terminal-bench/vpp-loss-divergence",
+        "terminal-bench/wal-recovery-ordering"
+      ]
+    }
+  ],
+  "n_samples": 1
+}

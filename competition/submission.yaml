@@ -57,7 +57,7 @@ run:
   command: ""       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  hardware: "RTX 6000 PRO"  # Hardware for the coding diagnostic.
   minutes: null     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
@@ -102,12 +102,13 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  # Private Hugging Face adapter for this draft.
-  checkpoint: "https://huggingface.co/talaviyabhavik/halo-gpt-oss-20b-distilled/tree/5e99bf8c50fa6020285a08c39d01625c3a677077/runs/distill-20261208T141146490582Z/adapter"
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
+  checkpoint: "https://huggingface.co/talaviyabhavik/halo-gpt-oss-20b-distilled-public/tree/a30e94392c20e716e18a91d515dfc6f98ac277f5"
+  recipe: "runs/sft/recipes/distill-20261208T141146490582Z.yaml"
+  command: >-
+    /usr/bin/python3 -m torch.distributed.run --standalone --nproc_per_node=1
+    /opt/grpo/train.py /volumes/halo/datasets/sft/distill-20261208T141146490582Z/train.yaml
   dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
+  dataset_code: "runs/grpo/build_teacher_pack.py"
   generated_with:
     - "LiteLLM gateway: ergo"
     - "LiteLLM gateway: muse-spark-1.3"
@@ -154,6 +155,7 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: []
 builds_on:
+  - "White Circle Halo at f08583f65e4bb927f0f3d61d6d16daaa01ef7824 (https://github.com/whitecircle/halo/tree/f08583f65e4bb927f0f3d61d6d16daaa01ef7824)"
   - "OpenAI GPT-OSS-20B base revision 6cee5e81ee83917806bbde320786a8fb61efebee (https://huggingface.co/openai/gpt-oss-20b/tree/6cee5e81ee83917806bbde320786a8fb61efebee)"
   - "SWE-bench Verified, Harbor revision 2 (https://hub.harborframework.com/orgs/swe-bench/datasets/swe-bench-verified/2)"
   - "Terminal-Bench, Harbor revision 5 (https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/5)"
@@ -167,7 +169,14 @@ agents:
   - {name: "Claude Code", model: "claude-opus-5.5"}
   - {name: "Codex", model: "GPT-6"}
 notes: |
-  Team lead @imnotdev25. Local branch work. The published cutoff was December 14, 2026 at 07:59 UTC.
+  Team lead @imnotdev25. Published as a post-competition report after the December 14, 2026 cutoff
+  at 07:59 UTC. Report and scripts: https://github.com/imnotdev25/halo-post-training-report.
+
+  The public Hub copy contains the final adapter, tokenizer, model card and Apache 2.0 license.
+  The weights and config match the evaluated source revision 5e99bf8c50fa6020285a08c39d01625c3a677077
+  from talaviyabhavik/halo-gpt-oss-20b-distilled. Weights SHA-256
+  25b35dd59a3bf223a69548f22487f42589aa5f3c797ab52f51359d0e7f4952ac. Config SHA-256
+  76ca5d4d3556ed06465397d82527b99db1d30b30224539b9811c21901840ebce.
 
   Initial SFT run sft-20261207T085835995174Z used 2,579 design conversations and 6,000 synthetic coding rows
   from https://huggingface.co/datasets/talaviyabhavik/halo-posttraining-release/tree/cc10bb50aa512ad50428fcf36ce4989f3708446c.
@@ -175,14 +184,23 @@ notes: |
   The initial adapter is pinned at c0727efdcaa01116c0695f4c802674ddb69a4d09 in talaviyabhavik/halo-gpt-oss-20b-sft.
   Both stages used rank-8 LoRA on the query and value projections, one H200, one epoch, an effective batch
   of eight and a learning rate of 0.0001. Maximum sequence lengths were 4,096 tokens for the initial SFT
-  and 6,144 for the continuation. Exact configurations and logs are on the private Modal halo volume at
-  /datasets/sft/<run-id>/train.yaml and /datasets/sft/<run-id>/train.log.
+  and 6,144 for the continuation. The original training recipes are in runs/sft/recipes.
+  The training logs are on the private Modal halo volume at /datasets/sft/<run-id>/train.log.
+  The command in finetune.command runs inside the Modal trainer image with the staged SFT adapter.
+  The launcher is runs/sft/modal_sft.py. Data preparation is in runs/sft/prepare_sft.py.
 
   Run distill-20261208T141146490582Z retained 500 demonstrations from 680 candidate prompts. The accepted set
   contains 327 general coding, 106 repository repair, 47 defensive coding and 20 documentation examples.
   The exact continuation data is on the private Modal halo volume at
   /datasets/sft/distill-20261208T141146490582Z/train.jsonl
   with SHA-256 8a9539a56fc90c0b2e951772f561a217fec519661ce1a5f99416e6f092d86cd7.
+  Collection and grading use runs/grpo/modal_grpo.py, teacher_scale.py, teacher_retry.py and daytona_grader.py.
+  The private initial training release also includes held-out grader material and rows with unresolved
+  redistribution terms. Release builders are in runs/vibe-datasets/tools.
+  The code publication includes the first-party run launchers, evaluators, sandbox runners, dataset
+  utilities and saved recipes. Generated benchmark environments, private task fixtures, row emitters
+  with embedded private records, the retired private upload helper, and vendored code are outside
+  the publication.
 
   Expanded coding diagnostic distill-20261211T085207378872Z used Harbor 0.28.0, Terminus-2, Daytona sandboxes
   and vLLM 0.17.0 on one Modal RTX 6000 PRO, with 100 agent turns and up to five concurrent trials.
@@ -191,14 +209,30 @@ notes: |
   The aggregate and protocol are on the private Modal halo volume at
   /evaluations/distill-20261211T085207378872Z/coding-smoke/result.json and
   /evaluations/distill-20261211T085207378872Z/protocol.json.
+  Public benchmark selection, including the 31 Terminal-Bench tasks, is in runs/agent-eval/coding-suite.json.
+  Modal and HF Jobs launchers are runs/agent-eval/modal_eval.py and runs/agent-eval/hf_eval.py.
+  To evaluate through an HTTPS model endpoint configured by the caller, use runs/agent-eval/run.py.
+  Example for the public adapter at the pinned revision:
+    python3 runs/agent-eval/run.py --stage distill --checkpoint a30e94392c20e716e18a91d515dfc6f98ac277f5 \
+      --model "${HALO_EVAL_MODEL}" --base-url "${HALO_EVAL_BASE_URL}" \
+      --suite-file runs/agent-eval/coding-suite.json --concurrency 5
+  It requires Daytona access and HALO_EVAL_API_KEY for the student's endpoint. The private Modal and
+  HF Jobs runs also require the corresponding run artifacts. The smaller EvalPlus runners are in
+  runs/coding-baseline. Their setup does not supply a matched general coding result for this checkpoint.
   The distilled adapter passed all five structured-action probes. The coding GRPO adapter passed none and
   produced no valid verifier scores in its smoke evaluation.
+  Coding GRPO run coding-20261209T111403880607Z trained on 494 mixed-reward groups from 868 scored prompts.
+  Its private Hub adapter revision is da570fbd3503c2fe605f917fdebd478ba02e8189 in talaviyabhavik/halo-gpt-oss-20b-grpo.
 limitations: |
   The initial SFT included unreviewed synthetic targets. No secure or functional pass@1 improvement or
-  general coding regression estimate is established. The adapter and training inputs require private
-  access. The clean-checkout commands, complete public training dataset, public writeup and X post are
-  pending. The rules acknowledgment is blank.
+  general coding regression estimate is established. The complete training inputs, optimizer state and
+  run logs require private access. A clean-checkout competition rerun, matched three-seed results and an
+  official submission writeup and X post are absent. The rules acknowledgment is blank.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {model: "openai/gpt-oss-20b"}
+extra:
+  model: "openai/gpt-oss-20b"
+  base_model_revision: "6cee5e81ee83917806bbde320786a8fb61efebee"
+  public_adapter_revision: "a30e94392c20e716e18a91d515dfc6f98ac277f5"
+  public_report: "https://github.com/imnotdev25/halo-post-training-report"
